@@ -7,10 +7,10 @@ Included:
 - `documents/Project_Proposal.pdf`
 - `documents/FLOWCHART.pdf` (the attached Robotics Flowchart)
 - `documents/PSEUDOCODE.pdf` and its `documents/PSEUDOCODE.md` source
+- `documents/CODE.pdf` (exported code listing from the integrated notebook)
 
 Still required:
 
-- `CODE.pdf`
 - `OUTLINE.pdf`
 - `DRAFT.pdf`
 - `REPORT.pdf`
