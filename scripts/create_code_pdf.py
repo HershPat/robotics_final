@@ -37,38 +37,20 @@ def code_lines():
         if cell.get("cell_type") != "code":
             continue
         source = "".join(cell.get("source", []))
-        current = []
-        for token_type, value in lex(source, PythonLexer()):
-            color = token_color(token_type)
-            parts = value.split("\n")
-            for index, part in enumerate(parts):
-                if part:
-                    current.append((part, color))
-                if index < len(parts) - 1:
-                    lines.append(current)
-                    current = []
-        if current or not source:
-            lines.append(current)
+        for raw_line in source.splitlines() or [""]:
+            stripped = raw_line.lstrip()
+            if stripped.startswith("#"):
+                color = "#6b7280"
+            elif stripped.startswith(("def ", "class ")):
+                color = "#174a8b"
+            elif stripped.startswith(("import ", "from ")):
+                color = "#7c3aed"
+            else:
+                color = "#202124"
+            for part in textwrap.wrap(raw_line, width=92, replace_whitespace=False) or [""]:
+                lines.append([(part, color)])
         lines.append([])
-    wrapped = []
-    for line in lines:
-        if not line:
-            wrapped.append([])
-            continue
-        row = []
-        length = 0
-        for text, color in line:
-            while text:
-                room = 92 - length
-                piece, text = text[:room], text[room:]
-                if piece:
-                    row.append((piece, color))
-                    length += len(piece)
-                if length == 92:
-                    wrapped.append(row)
-                    row, length = [], 0
-        wrapped.append(row)
-    return wrapped
+    return lines
 
 
 def main():
