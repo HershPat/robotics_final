@@ -5,6 +5,7 @@ import textwrap
 
 import matplotlib.pyplot as plt
 from matplotlib.backends.backend_pdf import PdfPages
+from matplotlib.patches import Rectangle
 from pygments import lex
 from pygments.lexers import PythonLexer
 from pygments.token import Comment, Keyword, Name, Number, String
@@ -79,6 +80,23 @@ def main():
             fig = plt.figure(figsize=(8.5, 11))
             fig.patch.set_facecolor("white")
             line_height = 0.0195
+            # Light notebook-style cells behind each group of code lines.
+            run_start = None
+            for row, segments in enumerate(page_lines + [[]]):
+                if segments and run_start is None:
+                    run_start = row
+                if not segments and run_start is not None:
+                    top = 0.975 - run_start * line_height + 0.006
+                    bottom = 0.975 - (row - 1) * line_height - 0.012
+                    fig.patches.append(Rectangle(
+                        (0.035, bottom), 0.93, top - bottom,
+                        transform=fig.transFigure, facecolor="#f7f8fa",
+                        edgecolor="#d8dde5", linewidth=0.6, zorder=0,
+                    ))
+                    fig.text(0.018, 0.965 - run_start * line_height,
+                             "In [ ]:", family="DejaVu Sans Mono", fontsize=6.8,
+                             va="top", color="#6b7280")
+                    run_start = None
             for row, segments in enumerate(page_lines):
                 x = 0.05
                 y = 0.965 - row * line_height
