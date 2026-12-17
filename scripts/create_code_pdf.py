@@ -5,11 +5,28 @@ import textwrap
 
 import matplotlib.pyplot as plt
 from matplotlib.backends.backend_pdf import PdfPages
+from pygments import lex
+from pygments.lexers import PythonLexer
+from pygments.token import Comment, Keyword, Name, Number, String
 
 
 ROOT = Path(__file__).resolve().parents[1]
 NOTEBOOK = ROOT / "Integrated_Grasp_Transfer.ipynb"
 OUTPUT = ROOT / "submission_package" / "documents" / "CODE.pdf"
+
+
+def token_color(token_type):
+    if token_type in Keyword:
+        return "#174a8b"
+    if token_type in String:
+        return "#087f5b"
+    if token_type in Comment:
+        return "#777777"
+    if token_type in Number:
+        return "#9c36b5"
+    if token_type in Name.Function:
+        return "#9a3412"
+    return "#202124"
 
 
 def code_lines():
@@ -19,10 +36,38 @@ def code_lines():
         if cell.get("cell_type") != "code":
             continue
         source = "".join(cell.get("source", []))
-        for line in source.splitlines() or [""]:
-            lines.extend(textwrap.wrap(line, width=92, replace_whitespace=False) or [""])
-        lines.append("")
-    return lines
+        current = []
+        for token_type, value in lex(source, PythonLexer()):
+            color = token_color(token_type)
+            parts = value.split("\n")
+            for index, part in enumerate(parts):
+                if part:
+                    current.append((part, color))
+                if index < len(parts) - 1:
+                    lines.append(current)
+                    current = []
+        if current or not source:
+            lines.append(current)
+        lines.append([])
+    wrapped = []
+    for line in lines:
+        if not line:
+            wrapped.append([])
+            continue
+        row = []
+        length = 0
+        for text, color in line:
+            while text:
+                room = 92 - length
+                piece, text = text[:room], text[room:]
+                if piece:
+                    row.append((piece, color))
+                    length += len(piece)
+                if length == 92:
+                    wrapped.append(row)
+                    row, length = [], 0
+        wrapped.append(row)
+    return wrapped
 
 
 def main():
@@ -33,15 +78,14 @@ def main():
             page_lines = lines[start : start + 46]
             fig = plt.figure(figsize=(8.5, 11))
             fig.patch.set_facecolor("white")
-            fig.text(
-                0.05,
-                0.965,
-                "\n".join(page_lines),
-                family="DejaVu Sans Mono",
-                fontsize=7.6,
-                va="top",
-                linespacing=1.25,
-            )
+            line_height = 0.0195
+            for row, segments in enumerate(page_lines):
+                x = 0.05
+                y = 0.965 - row * line_height
+                for text, color in segments:
+                    fig.text(x, y, text, family="DejaVu Sans Mono", fontsize=7.6,
+                             va="top", color=color)
+                    x += 0.00655 * len(text)
             pdf.savefig(fig, bbox_inches="tight")
             plt.close(fig)
     print(f"Wrote {OUTPUT} ({len(lines)} lines)")
