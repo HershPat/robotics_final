@@ -20,7 +20,7 @@ def code_lines():
             continue
         source = "".join(cell.get("source", []))
         for line in source.splitlines() or [""]:
-            lines.extend(textwrap.wrap(line, width=108, replace_whitespace=False) or [""])
+            lines.extend(textwrap.wrap(line, width=92, replace_whitespace=False) or [""])
         lines.append("")
     return lines
 
@@ -29,18 +29,18 @@ def main():
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
     lines = code_lines()
     with PdfPages(OUTPUT) as pdf:
-        for start in range(0, len(lines), 54):
-            page_lines = lines[start : start + 54]
+        for start in range(0, len(lines), 46):
+            page_lines = lines[start : start + 46]
             fig = plt.figure(figsize=(8.5, 11))
             fig.patch.set_facecolor("white")
             fig.text(
                 0.05,
-                0.98,
+                0.965,
                 "\n".join(page_lines),
                 family="DejaVu Sans Mono",
-                fontsize=6.5,
+                fontsize=7.6,
                 va="top",
-                linespacing=1.15,
+                linespacing=1.25,
             )
             pdf.savefig(fig, bbox_inches="tight")
             plt.close(fig)
