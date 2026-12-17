@@ -1,0 +1,15 @@
+# Local model weights and caches (download separately; too large for GitHub)
+models/*.pth
+models/torch_cache/
+
+# Local backups and notebook runtime artifacts
+backups/
+results/integrated/kernels/
+results/integrated/real_world_jupyter_*/
+
+# Large/generated experiment exports
+results/integrated/*.png
+results/integrated/*.csv
+real_world_images/*.zip
+real_world_images/annotated/
+real_world_images/annotations.csv
